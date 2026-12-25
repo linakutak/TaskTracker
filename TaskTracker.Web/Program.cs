@@ -1,3 +1,4 @@
+using TaskTracker.Web;
 using TaskTracker.Web.Components;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -5,7 +6,8 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
-
+builder.Services.AddScoped(_ => new ApiClient(
+    new HttpClient { BaseAddress = new Uri("https://localhost:7207/") }));
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

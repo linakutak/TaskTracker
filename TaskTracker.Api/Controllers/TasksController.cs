@@ -6,6 +6,7 @@ using TaskTracker.Infrastructure;
 
 namespace TaskTracker.Api.Controllers;
 
+
 public record TaskDto(int Id, string Title, TaskState Status, int ProjectId);
 public record CreateTaskDto([Required, MaxLength(200)] string Title, int ProjectId);
 
@@ -14,8 +15,16 @@ public record CreateTaskDto([Required, MaxLength(200)] string Title, int Project
 public class TasksController : ControllerBase
 {
     private readonly TrackerContext _db;
+    private readonly INotificationPublisher _notify;
+    private readonly ILogger<TasksController> _logger;
 
-    public TasksController(TrackerContext db) => _db = db;
+    public TasksController(TrackerContext db, INotificationPublisher notify,
+    ILogger<TasksController> logger)
+    {
+        _db = db;
+        _notify = notify;
+        _logger = logger;
+    }
 
     [HttpGet]
     public async Task<List<TaskDto>> GetByProject(int projectId) =>
@@ -48,6 +57,14 @@ public class TasksController : ControllerBase
 
         task.Status = input.Status;
         await _db.SaveChangesAsync();
+        try
+        {
+            await _notify.PublishAsync($"Task {task.Id} is now {task.Status}");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Notification failed for task {Id}", task.Id);
+        }
         return NoContent();
     }
 

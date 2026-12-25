@@ -1,0 +1,77 @@
+﻿@page "/projects"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@using TaskTracker.Domain
+@using TaskTracker.Web
+@inject ApiClient Api
+
+@if (!loggedIn)
+{
+    <h3>Login</h3>
+    <input @bind="username" placeholder="Username" />
+    <input @bind="password" type="password" placeholder="Password" />
+    <button @onclick="Login">Login</button>
+}
+else
+{
+    <h3>Projects</h3>
+    @foreach (var p in projects)
+    {
+        <button @onclick="() => Select(p.Id)">@p.Name</button>
+    }
+
+    @if (selected > 0)
+    {
+        <ul>
+            @foreach (var t in tasks)
+            {
+                <li @key="t.Id">
+                    @t.Title
+                    <select value="@t.Status" @onchange="e => Change(t.Id, e)">
+                        @foreach (var s in Enum.GetValues<TaskState>())
+                        {
+                            <option value="@s">@s</option>
+                        }
+                    </select>
+                </li>
+            }
+        </ul>
+        <input @bind="title" placeholder="New task" />
+        <button @onclick="Add">Add</button>
+    }
+}
+<p>@message</p>
+
+@code {
+    bool loggedIn;
+    string username = "", password = "", title = "", message = "";
+    int selected;
+    List<ProjectItem> projects = new();
+    List<TaskRow> tasks = new();
+
+    async Task Login()
+    {
+        loggedIn = await Api.Login(username, password);
+        message = loggedIn ? "" : "Invalid login";
+        if (loggedIn) projects = await Api.Projects() ?? new();
+    }
+
+    async Task Select(int id)
+    {
+        selected = id;
+        tasks = await Api.Tasks(id) ?? new();
+    }
+
+    async Task Add()
+    {
+        if (string.IsNullOrWhiteSpace(title)) return;
+        await Api.Add(title, selected);
+        title = "";
+        await Select(selected);
+    }
+
+    async Task Change(int id, ChangeEventArgs e)
+    {
+        await Api.SetStatus(id, Enum.Parse<TaskState>(e.Value!.ToString()!));
+        await Select(selected);
+    }
+}

@@ -1,9 +1,10 @@
-using Microsoft.EntityFrameworkCore;
-using TaskTracker.Infrastructure;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using TaskTracker.Domain;
+using TaskTracker.Infrastructure;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -38,6 +39,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 builder.Services.AddDbContext<TrackerContext>(o =>
     o.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
+builder.Services.AddScoped<INotificationPublisher, LogNotificationPublisher>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
