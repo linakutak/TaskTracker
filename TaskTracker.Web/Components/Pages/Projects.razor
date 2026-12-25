@@ -1,4 +1,5 @@
-﻿@page "/projects"
+﻿@page "/"
+@page "/projects"
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @using TaskTracker.Domain
 @using TaskTracker.Web
@@ -14,29 +15,48 @@
 else
 {
     <h3>Projects</h3>
-    @foreach (var p in projects)
-    {
-        <button @onclick="() => Select(p.Id)">@p.Name</button>
-    }
+    <div class="d-flex gap-2 mb-3">
+        @foreach (var p in projects)
+        {
+            <button class="btn @(selected == p.Id ? "btn-primary" : "btn-outline-primary")"
+                    @onclick="() => Select(p.Id)">
+                @p.Name
+            </button>
+        }
+    </div>
 
     @if (selected > 0)
     {
-        <ul>
-            @foreach (var t in tasks)
-            {
-                <li @key="t.Id">
-                    @t.Title
-                    <select value="@t.Status" @onchange="e => Change(t.Id, e)">
-                        @foreach (var s in Enum.GetValues<TaskState>())
-                        {
-                            <option value="@s">@s</option>
-                        }
-                    </select>
-                </li>
-            }
-        </ul>
-        <input @bind="title" placeholder="New task" />
-        <button @onclick="Add">Add</button>
+        <table class="table table-hover align-middle">
+            <thead><tr><th>Task</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var t in tasks)
+                {
+                    <tr @key="t.Id">
+                        <td>@t.Title</td>
+                        <td>
+                            <select class="form-select w-auto" value="@t.Status"
+                                    @onchange="e => Change(t.Id, e)">
+                                @foreach (var s in Enum.GetValues<TaskState>())
+                                {
+                                    <option value="@s">@s</option>
+                                }
+                            </select>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-danger"
+                                    @onclick="() => Delete(t.Id)">
+                                Delete
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <div class="input-group">
+            <input class="form-control" @bind="title" placeholder="New task" />
+            <button class="btn btn-primary" @onclick="Add">Add</button>
+        </div>
     }
 }
 <p>@message</p>
@@ -68,7 +88,11 @@ else
         title = "";
         await Select(selected);
     }
-
+    async Task Delete(int id)
+    {
+        await Api.Delete(id);
+        await Select(selected);
+    }
     async Task Change(int id, ChangeEventArgs e)
     {
         await Api.SetStatus(id, Enum.Parse<TaskState>(e.Value!.ToString()!));

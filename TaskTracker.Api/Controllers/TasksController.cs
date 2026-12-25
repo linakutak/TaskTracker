@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TaskTracker.Domain;
 using TaskTracker.Infrastructure;
+using Microsoft.AspNetCore.Authorization;
 
 namespace TaskTracker.Api.Controllers;
 
@@ -33,6 +34,7 @@ public class TasksController : ControllerBase
             .Select(t => new TaskDto(t.Id, t.Title, t.Status, t.ProjectId))
             .ToListAsync();
 
+    [Authorize]
     [HttpPost]
     public async Task<ActionResult<TaskDto>> Create(CreateTaskDto input)
     {
@@ -47,6 +49,8 @@ public class TasksController : ControllerBase
         return CreatedAtAction(nameof(GetByProject), new { projectId = task.ProjectId }, result);
     }
     public record UpdateStatusDto(TaskState Status);
+
+    [Authorize]
     [HttpPut("{id}/status")]
     public async Task<IActionResult> UpdateStatus(int id, UpdateStatusDto input)
     {
@@ -68,6 +72,7 @@ public class TasksController : ControllerBase
         return NoContent();
     }
 
+    [Authorize]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {
