@@ -27,32 +27,65 @@ else
 
     @if (selected > 0)
     {
-        <table class="table table-hover align-middle">
-            <thead><tr><th>Task</th><th>Status</th><th></th></tr></thead>
-            <tbody>
-                @foreach (var t in tasks)
-                {
-                    <tr @key="t.Id">
-                        <td>@t.Title</td>
-                        <td>
-                            <select class="form-select w-auto" value="@t.Status"
-                                    @onchange="e => Change(t.Id, e)">
-                                @foreach (var s in Enum.GetValues<TaskState>())
-                                {
-                                    <option value="@s">@s</option>
-                                }
-                            </select>
-                        </td>
-                        <td>
-                            <button class="btn btn-sm btn-outline-danger"
-                                    @onclick="() => Delete(t.Id)">
-                                Delete
-                            </button>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+        <div class="row g-2 mb-3">
+            @foreach (var s in Enum.GetValues<TaskState>())
+            {
+                var color = s == TaskState.Done ? "success"
+                          : s == TaskState.InProgress ? "warning" : "secondary";
+                <div class="col-12 col-sm-4">
+                    <div class="card border-@color shadow-sm">
+                        <div class="card-body">
+                            <div class="text-muted">@s</div>
+                            <h2 class="mb-0">@tasks.Count(t => t.Status == s)</h2>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="card shadow-sm mb-3">
+            <div class="card-body d-flex flex-wrap align-items-center gap-4">
+                <div class="donut" style="background: conic-gradient(var(--done) 0 @(DoneEnd)%, var(--progress) 0 @(ProgressEnd)%, var(--todo) 0);">
+                    <span>@DoneEnd%</span>
+                </div>
+                <div>
+                    <h5>Progress</h5>
+                    <div><span class="dot bg-success"></span> Done</div>
+                    <div><span class="dot bg-warning"></span> InProgress</div>
+                    <div><span class="dot bg-secondary"></span> Todo</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead><tr><th>Task</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var t in tasks)
+                    {
+                        <tr @key="t.Id">
+                            <td>@t.Title</td>
+                            <td>
+                                <select class="form-select w-auto" value="@t.Status"
+                                        @onchange="e => Change(t.Id, e)">
+                                    @foreach (var s in Enum.GetValues<TaskState>())
+                                    {
+                                        <option value="@s">@s</option>
+                                    }
+                                </select>
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-danger"
+                                        @onclick="() => Delete(t.Id)">
+                                    Delete
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
         <div class="input-group">
             <input class="form-control" @bind="title" placeholder="New task" />
             <button class="btn btn-primary" @onclick="Add">Add</button>
@@ -98,4 +131,7 @@ else
         await Api.SetStatus(id, Enum.Parse<TaskState>(e.Value!.ToString()!));
         await Select(selected);
     }
+    int Share(int count) => tasks.Count == 0 ? 0 : count * 100 / tasks.Count;
+    int DoneEnd => Share(tasks.Count(t => t.Status == TaskState.Done));
+    int ProgressEnd => Share(tasks.Count(t => t.Status != TaskState.Todo));
 }

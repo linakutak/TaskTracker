@@ -1,3 +1,71 @@
+:root {
+    --navy: #1b2540;
+    --accent: #4f46e5;
+    --done: #312e81;
+    --progress: #818cf8;
+    --todo: #dbe0f5;
+}
+
+/* Sidebar */
+.sidebar {
+    background: var(--navy) !important;
+}
+
+.sidebar .nav-item a.active {
+    background: rgba(99,102,241,.3) !important;
+    color: #fff !important;
+}
+
+/* Page and buttons */
+main {
+    background: #f8fafc;
+    min-height: 100vh;
+}
+
+.btn-primary {
+    color: #fff;
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.btn-outline-primary {
+    color: var(--accent);
+    border-color: var(--accent);
+}
+
+.btn-outline-primary:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+/* Status colors */
+.bg-primary {
+    background: var(--accent) !important;
+}
+
+.bg-success {
+    background: var(--done) !important;
+}
+
+.bg-warning {
+    background: var(--progress) !important;
+}
+
+.bg-secondary {
+    background: var(--todo) !important;
+}
+
+.border-success {
+    border-color: var(--done) !important;
+}
+
+.border-warning {
+    border-color: var(--progress) !important;
+}
+
+.border-secondary {
+    border-color: var(--todo) !important;
+}
 html, body {
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
@@ -6,11 +74,7 @@ a, .btn-link {
     color: #006bb7;
 }
 
-.btn-primary {
-    color: #fff;
-    background-color: #1b6ec2;
-    border-color: #1861ac;
-}
+
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
   box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
@@ -42,10 +106,36 @@ h1:focus {
     color: white;
 }
 
-    .blazor-error-boundary::after {
-        content: "An error has occurred."
-    }
+.blazor-error-boundary::after {
+    content: "An error has occurred."
+}
 
 .darker-border-checkbox.form-check-input {
     border-color: #929292;
+}
+.donut {
+    width: 140px;
+    height: 140px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+}
+
+.donut span {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: white;
+    display: grid;
+    place-items: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
 }

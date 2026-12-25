@@ -1,18 +1,17 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">TaskTracker.Web</a>
+﻿<nav class="flex-column">
+    <div class="d-flex align-items-center gap-2 px-3 pb-3 text-white">
+        <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center fw-bold"
+             style="width:42px;height:42px">
+            A
+        </div>
+        <div>
+            <div>Admin</div>
+            <small class="opacity-75">Test user</small>
+        </div>
     </div>
-</div>
-
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
-
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
-    <nav class="flex-column">
-            <div class="nav-item px-3">
-                <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                    <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Projects
-                </NavLink>
-            </div>
-    </nav>
-</div>
-
+    <div class="nav-item px-3">
+        <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+            <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Projects
+        </NavLink>
+    </div>
+</nav>
